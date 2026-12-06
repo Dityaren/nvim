@@ -81,6 +81,7 @@
                 neocmakelsp
                 gersemi
                 imagemagick
+                copilot-language-server
               ]
               ++ lib.optionals pkgs.stdenv.isLinux [
                 gdb
@@ -114,6 +115,8 @@
               vim-illuminate
               nvim-lspconfig
               blink-cmp
+              copilot-lua
+              blink-copilot
               cord-nvim
               lualine-nvim
               indent-blankline-nvim

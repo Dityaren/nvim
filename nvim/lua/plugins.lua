@@ -169,16 +169,34 @@ defer("blink.cmp", function()
 		},
 		snippets = { preset = "luasnip" },
 		sources = {
-			default = { "lsp", "path", "snippets", "buffer" },
+			default = { "lsp", "path", "snippets", "buffer", "copilot" },
 			per_filetype = {
 				-- lazydev only makes sense in Lua buffers; it used to run for every filetype
 				lua = { inherit_defaults = true, "lazydev" },
 			},
 			providers = {
 				lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
+				copilot = {
+					name = "copilot",
+					module = "blink-copilot",
+					score_offset = 90,
+					async = true,
+				},
 			},
 		},
 	})
+end)
+
+-- GitHub Copilot: suggestions come through blink.cmp (blink-copilot), so copilot.lua's own
+-- inline suggestion / panel UI is off. First time: run `:Copilot auth`.
+defer("copilot", function()
+	require("copilot").setup({
+		suggestion = { enabled = false },
+		panel = { enabled = false },
+		server = { type = "binary" }, -- copilot-language-server from PATH (provided by the flake)
+		filetypes = { markdown = true, help = false, gitcommit = true, gitrebase = false, ["."] = false },
+	})
+	vim.keymap.set("n", "<leader>cp", "<cmd>Copilot toggle<CR>", { desc = "Toggle Copilot" })
 end)
 
 defer("luasnip", function()
