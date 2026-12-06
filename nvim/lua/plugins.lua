@@ -117,7 +117,11 @@ require("lualine").setup({
 			},
 		},
 		lualine_x = {
-			{ "diagnostics", colored = false, symbols = { error = "󰅚 ", warn = "󰀪 ", info = "󰋽 ", hint = "󰌵 " } },
+			{
+				"diagnostics",
+				colored = false,
+				symbols = { error = "󰅚 ", warn = "󰀪 ", info = "󰋽 ", hint = "󰌵 " },
+			},
 		},
 		lualine_y = { { "filetype", icon_only = true, colored = false } },
 		lualine_z = { { "location", padding = 1 } },
@@ -190,16 +194,8 @@ defer("fzf-lua", function()
 		rg_globs[#rg_globs + 1] = "--glob '!" .. d .. "'"
 	end
 	fzf.setup({
-		-- bottom pane, like the old telescope layout
-		winopts = {
-			height = 0.4,
-			width = 1.0,
-			row = 1,
-			col = 0,
-			border = "rounded",
-			-- wait before rendering a preview, so scrolling through results doesn't render every file
-			preview = { layout = "horizontal", horizontal = "right:50%", border = "rounded", delay = 100 },
-		},
+		-- default (centered float) layout; just delay the preview so fast scrolling stays cheap
+		winopts = { preview = { delay = 100 } },
 		-- colours come from the (colourless) highlight groups; mark the selected row with reverse video
 		fzf_colors = { true, ["fg+"] = "reverse" },
 		previewers = {
