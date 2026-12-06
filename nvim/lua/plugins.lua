@@ -191,9 +191,20 @@ end)
 -- inline suggestion / panel UI is off. First time: run `:Copilot auth`.
 defer("copilot", function()
 	require("copilot").setup({
-		suggestion = { enabled = true },
-		panel = { enabled = true },
-		server = { type = "binary" },
+		suggestion = {
+			enabled = true,
+			auto_trigger = true,
+		},
+		panel = {
+			enabled = true,
+			auto_refresh = true,
+			keymap = {
+				open = "<M-CR>",
+			},
+		},
+		server = {
+			type = "binary",
+		},
 		filetypes = {
 			markdown = true,
 			help = false,
@@ -205,10 +216,6 @@ defer("copilot", function()
 
 	vim.keymap.set("n", "<leader>cp", "<cmd>Copilot toggle<CR>", {
 		desc = "Toggle Copilot",
-	})
-
-	vim.keymap.set("n", "<leader>cP", "<cmd>Copilot panel<CR>", {
-		desc = "Open Copilot panel",
 	})
 end)
 
