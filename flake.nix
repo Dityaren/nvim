@@ -15,6 +15,7 @@
       defaultPackageName = "nvim";
       luaPath = ./nvim;
       extra_pkg_config = {
+        # git-conflict.nvim is flagged unfree in nixpkgs; this only affects the pkgs nixCats builds
         allowUnfree = true;
       };
       dependencyOverlays = [ ];
@@ -31,61 +32,59 @@
         { pkgs, ... }:
         {
           lspsAndRuntimeDeps = {
-            general =
-              with pkgs;
-              [
-                ripgrep
-                fzf
-                fd
-                nil
-                nixfmt
-                deadnix
-                statix
-                lua-language-server
-                stylua
-                nodejs_24
-                typescript
-                vtsls
-                tailwindcss-language-server
-                vscode-langservers-extracted
-                prettier
-                yaml-language-server
-                emmet-language-server
-                prettierd
-                vscode-js-debug
-                bash-language-server
-                shfmt
-                marksman
-                lazygit
-                git
-                cargo
-                rustc
-                clippy
-                rustfmt
-                rust-analyzer
-                taplo
-                cargo-watch
-                cargo-edit
-                cargo-nextest
-                bacon
-                clang-tools
-                gcc
-                cmake
-                gnumake
-                lldb
-                cppcheck
-                bear
-                ninja
-                pkg-config
-                neocmakelsp
-                gersemi
-                imagemagick
-              ]
-              ++ lib.optionals pkgs.stdenv.isLinux [
-                gdb
-                valgrind
-                ueberzugpp
-              ];
+            general = with pkgs; [
+              ripgrep
+              fzf
+              fd
+              nil
+              nixfmt
+              deadnix
+              statix
+              lua-language-server
+              stylua
+              nodejs_24
+              typescript
+              vtsls
+              tailwindcss-language-server
+              vscode-langservers-extracted
+              prettier
+              yaml-language-server
+              emmet-language-server
+              prettierd
+              vscode-js-debug
+              bash-language-server
+              shfmt
+              marksman
+              lazygit
+              git
+              cargo
+              rustc
+              clippy
+              rustfmt
+              rust-analyzer
+              taplo
+              cargo-watch
+              cargo-edit
+              cargo-nextest
+              bacon
+              clang-tools
+              gcc
+              cmake
+              gnumake
+              lldb
+              cppcheck
+              bear
+              ninja
+              pkg-config
+              neocmakelsp
+              gersemi
+              imagemagick
+            ]
+            ++ lib.optionals pkgs.stdenv.isLinux [
+              gdb
+              valgrind
+              ueberzugpp
+            ];
           };
 
           startupPlugins = {
@@ -201,11 +200,7 @@
         {
           default = pkgs.mkShell {
             name = defaultPackageName;
-            packages = [
-              (utils.baseBuilder luaPath (builderArgs system) categoryDefinitions packageDefinitions
-                defaultPackageName
-              )
-            ];
+            packages = [ (utils.baseBuilder luaPath (builderArgs system) categoryDefinitions packageDefinitions defaultPackageName) ];
           };
         }
       );

@@ -33,26 +33,39 @@ require("oil").setup({
 	},
 })
 
-require("image").setup({
-	backend = "ueberzug",
-	processor = "magick_cli",
-	integrations = {
-		markdown = {
-			enabled = true,
-			clear_in_insert_mode = false,
-			-- was `true`: fetched every remote image over the network each time a markdown file was opened
-			download_remote_images = false,
-			only_render_image_at_cursor = false,
-			only_render_image_at_cursor_mode = "inline",
-			floating_windows = false,
-			filetypes = { "markdown", "vimwiki" },
-		},
-	},
+-- image.nvim (ueberzug backend) hooks every window event; loading it eagerly makes opening and
+-- closing floats (fzf-lua, hover, ...) slower. Only load it once a markdown buffer is opened.
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("user_image_lazy", { clear = true }),
+	pattern = { "markdown", "vimwiki" },
+	once = true,
+	callback = function(args)
+		require("image").setup({
+			backend = "ueberzug",
+			processor = "magick_cli",
+			integrations = {
+				markdown = {
+					enabled = true,
+					clear_in_insert_mode = false,
+					download_remote_images = false,
+					only_render_image_at_cursor = false,
+					only_render_image_at_cursor_mode = "inline",
+					floating_windows = false,
+					filetypes = { "markdown", "vimwiki" },
+				},
+			},
+		})
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(args.buf) then
+				vim.api.nvim_exec_autocmds("BufWinEnter", { buffer = args.buf })
+			end
+		end)
+	end,
 })
 
 require("render-markdown").setup({
 	enabled = true,
-	render_modes = { "n", "c", "t" },
+	render_modes = { "n", "c" },
 	debounce = 100,
 	signs = { enabled = false },
 	code = { border = "thin" },
@@ -63,6 +76,8 @@ require("illuminate").configure({
 	min_count_to_highlight = 2,
 	providers = { "lsp", "treesitter" },
 	under_cursor = true,
+	filetypes_denylist = { "fzf", "oil", "help", "alpha", "toggleterm", "neogit", "NeogitStatus" },
+	modes_denylist = { "i", "t" },
 })
 
 -- Monochrome statusline: terminal-transparent, normal foreground, bold mode letter.
@@ -168,6 +183,12 @@ end)
 
 defer("fzf-lua", function()
 	local fzf = require("fzf-lua")
+	local ignore_dirs = { ".git", "node_modules", "target", ".direnv", ".cache", "result", "dist", "build", ".next" }
+	local fd_excludes, rg_globs = {}, {}
+	for _, d in ipairs(ignore_dirs) do
+		fd_excludes[#fd_excludes + 1] = "--exclude " .. d
+		rg_globs[#rg_globs + 1] = "--glob '!" .. d .. "'"
+	end
 	fzf.setup({
 		-- bottom pane, like the old telescope layout
 		winopts = {
@@ -176,10 +197,29 @@ defer("fzf-lua", function()
 			row = 1,
 			col = 0,
 			border = "rounded",
-			preview = { layout = "horizontal", horizontal = "right:50%", border = "rounded" },
+			-- wait before rendering a preview, so scrolling through results doesn't render every file
+			preview = { layout = "horizontal", horizontal = "right:50%", border = "rounded", delay = 100 },
 		},
 		-- colours come from the (colourless) highlight groups; mark the selected row with reverse video
 		fzf_colors = { true, ["fg+"] = "reverse" },
+		previewers = {
+			builtin = {
+				-- don't syntax-highlight or even load huge files in the preview
+				syntax_limit_b = 100 * 1024,
+				limit_b = 5 * 1024 * 1024,
+			},
+		},
+		files = {
+			git_icons = false, -- no `git status` per picker open
+			cwd_prompt = false,
+			fd_opts = "--color=never --hidden --type f --type l " .. table.concat(fd_excludes, " "),
+		},
+		grep = {
+			git_icons = false,
+			rg_opts = "--column --line-number --no-heading --color=always --smart-case --max-columns=4096 --hidden "
+				.. table.concat(rg_globs, " ")
+				.. " -e",
+		},
 	})
 	fzf.register_ui_select() -- vim.ui.select (code actions etc.) through fzf-lua
 end)
@@ -408,7 +448,7 @@ defer("ibl", function()
 		indent = { char = "│" },
 		scope = { enabled = false },
 		exclude = {
-			filetypes = { "help", "dashboard", "alpha", "TelescopePrompt", "TelescopeResults", "oil" },
+			filetypes = { "help", "dashboard", "alpha", "fzf", "oil", "toggleterm" },
 		},
 	})
 end)
