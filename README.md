@@ -10,7 +10,7 @@ inputs = {
   nixCats.url = "github:BirdeeHub/nixCats-nvim";
 
   nvim = {
-    url = "github:myusername/nvim";
+    url = "github:dityaren/nvim";
     inputs.nixCats.follows = "nixCats";
     inputs.nixpkgs.follows = "nixpkgs";
   };
@@ -34,7 +34,7 @@ nixpkgs.overlays = [ inputs.nvim.overlays.default ];
 ## Try it
 
 ```sh
-nix run github:myusername/nvim
+nix run github:dityaren/nvim
 ```
 
 Aliases `vim` and `nixvim` are installed alongside `nvim`.
