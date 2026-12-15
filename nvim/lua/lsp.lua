@@ -9,7 +9,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			return
 		end
 		if client:supports_method("textDocument/inlayHint", args.buf) then
-			vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
+			vim.lsp.inlay_hint.enable(false, { bufnr = args.buf })
 		end
 		if client:supports_method("textDocument/codeLens", args.buf) then
 			if vim.lsp.codelens.enable then
