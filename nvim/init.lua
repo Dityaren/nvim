@@ -167,7 +167,14 @@ vim.api.nvim_create_autocmd("TermOpen", {
 		if vim.api.nvim_buf_get_name(args.buf):find("lazygit", 1, true) then
 			return
 		end
-		vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], { buffer = args.buf, desc = "Exit terminal mode" })
+		-- Scheduled so the filetype is already set. fzf-lua pickers are terminal buffers too, and this
+		-- mapping would make a single <Esc> wait 'timeoutlen' for a possible second one.
+		vim.schedule(function()
+			if not vim.api.nvim_buf_is_valid(args.buf) or vim.bo[args.buf].filetype == "fzf" then
+				return
+			end
+			vim.keymap.set("t", "<Esc><Esc>", [[<C-\><C-n>]], { buffer = args.buf, desc = "Exit terminal mode" })
+		end)
 	end,
 })
 
@@ -186,7 +193,8 @@ map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
 map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
 map("n", "<leader>cl", vim.lsp.codelens.run, "Run code lens")
 map("n", "<leader>ci", function()
-	vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })
+	-- No bufnr: applies to every buffer.
+	vim.lsp.inlay_hint.enable(require("toggles").flip("inlay_hints"))
 end, "Toggle inlay hints")
 map({ "n", "v" }, "<leader>cf", function()
 	-- In visual mode, format only the selected lines (conform formats the whole buffer otherwise).

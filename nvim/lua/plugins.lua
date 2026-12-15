@@ -214,7 +214,16 @@ defer("copilot", function()
 		},
 	})
 
-	vim.keymap.set("n", "<leader>cp", "<cmd>Copilot toggle<CR>", {
+	local toggles = require("toggles")
+	if not toggles.get("copilot") then
+		vim.cmd("Copilot disable")
+	end
+
+	vim.keymap.set("n", "<leader>cp", function()
+		local on = toggles.flip("copilot")
+		vim.cmd(on and "Copilot enable" or "Copilot disable")
+		vim.notify("Copilot " .. (on and "on" or "off"))
+	end, {
 		desc = "Toggle Copilot",
 	})
 end)
